@@ -10,7 +10,7 @@
   {
     "id": "Q2",
     "question": "Within how many days after recovery must a student submit supporting documents for Medical Leave? What happens if the documents are submitted after this period?",
-    "answer": "Supporting documents for Medical Leave must be submitted to the Campus Manager within 7 days of recovery, counted from the last day of illness or treatment. If submitted after this 7-day window, requests will not be accepted under any circumstances, and the absence will be treated as a regular unauthorized absence counting against the student's attendance percentage with zero relaxation granted.",
+    "answer": "Supporting documents for Medical Leave must be submitted to the Campus Manager within 7 days of recovery, counted from the last day of illness or treatment. Requests submitted after this 7-day window will not be accepted under any circumstances, and the absence will be treated as a regular unauthorized absence counting against the student's attendance percentage with zero relaxation granted.",
     "sources": [
       "Page 24"
     ]
@@ -24,7 +24,7 @@
   {
     "id": "Q4",
     "question": "What minimum percentage of batch-student support is required to propose a new student club, and which authority reviews the proposal first?",
-    "answer": "To propose a new student club, students must demonstrate verifiable support from at least 40% of the total batch students. The formal proposal and budget must first be submitted to the designated Faculty Coordinator for initial review and feasibility approval before being forwarded to Management.",
+    "answer": "Establishing a new student club requires verifiable support from at least 40% of the total batch students. Once this signature threshold is met, the proposal must first be submitted to the designated Faculty Coordinator for initial review and feasibility approval before it can be forwarded to Management.",
     "sources": [
       "Page 38"
     ]
