@@ -24,7 +24,7 @@ flowchart TD
         QBM25 --> RRF
         CHROMA -.-> DENSE
         CHROMA -.-> QBM25
-        RRF --> GEMINI["Gemini LLM (gemini-3.8-flash, temp=0, JSON schema)"]
+        RRF --> GEMINI["Gemini LLM (gemini-3.6-flash, temp=0, JSON schema)"]
         GEMINI --> CHECK["Safety Check: found=false or 'not found'"]
         CHECK --> OUT["Return {answer, sources}"]
     end
@@ -37,7 +37,7 @@ flowchart TD
 3. **Page-Scoped Chunking**: Splits each page independently with `RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)` so no chunk crosses a page boundary, producing `143` chunks with IDs like `p07_c00` and metadata (`page`, `chunk_index`, `source`, `section`).
 4. **Local Embedding & Persistence**: Encodes chunks with `sentence-transformers/all-MiniLM-L6-v2` (384-dimensional, L2-normalized) and persists them in ChromaDB (`./chroma_db`, collection `mirai_handbook`, cosine space). Subsequent runs load the persisted collection directly without regenerating embeddings.
 5. **Hybrid Retrieval + RRF**: Combines dense vector similarity (`DENSE_K=8`) from ChromaDB with in-memory `BM25Okapi` lexical scoring (`BM25_K=8`) using Reciprocal Rank Fusion (`k=60`) to select the top `FINAL_K=5` chunks.
-6. **Strict Grounded Generation**: Sends the top-5 formatted excerpts (`chunk_id`, `page`, `section`, `text`) to Gemini (`gemini-3.8-flash`, `temperature=0.0`) with structured JSON output (`RAGAnswer`), enforcing `[not found]` when evidence is missing and mapping cited `chunk_id`s to unique `"Page N"` labels.
+6. **Strict Grounded Generation**: Sends the top-5 formatted excerpts (`chunk_id`, `page`, `section`, `text`) to Gemini (`gemini-3.6-flash`, `temperature=0.0`, configurable standard API or Vertex AI express mode via `USE_VERTEXAI`) with structured JSON output (`RAGAnswer`), enforcing `[not found]` when evidence is missing and mapping cited `chunk_id`s to unique `"Page N"` labels.
 
 ---
 
@@ -132,10 +132,10 @@ Returns strictly two keys: `answer` (`str`) and `sources` (`list[str]`).
 
 | Q# | Question | Generated answer | Sources |
 | --- | --- | --- | --- |
-| Q1 | I have 72% attendance this semester. How many attendance marks will I receive, and am I eligible to appear for the final examination? | With 72% attendance, you will receive 4 marks according to the attendance evaluation tier (60% to 74.99%). However, because 72% is below the mandatory 75% eligibility threshold, you are strictly debarred from appearing in the End-Semester Final Examination for that subject unless condoned via an approved medical exemption buffer (up to 15%). | `Page 7` |
-| Q2 | Within how many days after recovery must a student submit supporting documents for Medical Leave? What happens if the documents are submitted after this period? | All supporting documents for Medical Leave must be submitted to the Campus Manager within 7 days of recovery (counted from the last day of illness or treatment). Requests submitted after this 7-day window will not be accepted under any circumstances, and the absence will be treated as a regular unauthorized absence counting against the student's attendance percentage with zero relaxation granted. | `Page 24` |
+| Q1 | I have 72% attendance this semester. How many attendance marks will I receive, and am I eligible to appear for the final examination? | With 72% attendance, you will receive 4 marks in the attendance evaluation tier. However, because 72% is below the mandatory 75% eligibility threshold, you are strictly debarred from appearing in the End-Semester Final Examination for that subject unless condoned via an approved medical exemption buffer of up to 15%. | `Page 7` |
+| Q2 | Within how many days after recovery must a student submit supporting documents for Medical Leave? What happens if the documents are submitted after this period? | Supporting documents for Medical Leave must be submitted to the Campus Manager within 7 days of recovery, counted from the last day of illness or treatment. If submitted after this 7-day window, requests will not be accepted under any circumstances, and the absence will be treated as a regular unauthorized absence counting against the student's attendance percentage with zero relaxation granted. | `Page 24` |
 | Q3 | What is the monthly subscription fee for using the campus swimming pool and indoor squash court? | [not found] | `[]` |
-| Q4 | What minimum percentage of batch-student support is required to propose a new student club, and which authority reviews the proposal first? | To propose a new student club, students must demonstrate verifiable support from at least 40% of the total batch students. The formal proposal and budget must first be submitted to the designated Faculty Coordinator for initial review and feasibility approval before being forwarded to Management, and students must never bypass the Faculty Coordinator to approach Management directly. | `Page 38` |
+| Q4 | What minimum percentage of batch-student support is required to propose a new student club, and which authority reviews the proposal first? | To propose a new student club, students must demonstrate verifiable support from at least 40% of the total batch students. The formal proposal and budget must first be submitted to the designated Faculty Coordinator for initial review and feasibility approval before being forwarded to Management. | `Page 38` |
 | Q5 | What is the default WPA2 password for the Mirai_Student_5G campus Wi-Fi network? | [not found] | `[]` |
 
 ---
@@ -170,7 +170,7 @@ Returns strictly two keys: `answer` (`str`) and `sources` (`list[str]`).
 
 ## Tech Stack & Limitations
 
-- **Tech Stack**: Python 3.12 · `pypdf` · `langchain-text-splitters` (`RecursiveCharacterTextSplitter`) · `sentence-transformers` (`all-MiniLM-L6-v2`) · `chromadb` (`PersistentClient`) · `rank-bm25` (`BM25Okapi`) · `google-genai` (`gemini-3.8-flash`) · `pydantic` · `python-dotenv` · `rich`.
+- **Tech Stack**: Python 3.12 · `pypdf` · `langchain-text-splitters` (`RecursiveCharacterTextSplitter`) · `sentence-transformers` (`all-MiniLM-L6-v2`) · `chromadb` (`PersistentClient`) · `rank-bm25` (`BM25Okapi`) · `google-genai` (`gemini-3.6-flash`) · `pydantic` · `python-dotenv` · `rich`.
 - **Limitations**:
   - Single-document scope: strictly answers only from `data/mirai_academic_and_hostel_handbook_50p.pdf`.
   - Page-scoped chunking prevents cross-page splits, so a multi-page policy spanning a page break relies on top-5 retrieval bringing both pages into context.

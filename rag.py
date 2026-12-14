@@ -33,10 +33,13 @@ class RAGAnswer(BaseModel):
 
 
 def _get_client() -> genai.Client:
-    """Lazily initialize the Google GenAI client."""
+    """Lazily initialize the Google GenAI client (standard or Vertex AI express mode)."""
     global _CLIENT
     if _CLIENT is None:
-        _CLIENT = genai.Client(api_key=config.GEMINI_API_KEY)
+        if config.USE_VERTEXAI:
+            _CLIENT = genai.Client(vertexai=True, api_key=config.GEMINI_API_KEY)
+        else:
+            _CLIENT = genai.Client(api_key=config.GEMINI_API_KEY)
     return _CLIENT
 
 

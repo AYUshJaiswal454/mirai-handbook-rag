@@ -21,6 +21,11 @@ if not GEMINI_API_KEY:
     )
 
 GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-flash-latest").strip() or "gemini-flash-latest"
+USE_VERTEXAI: bool = os.getenv("USE_VERTEXAI", "false").strip().lower() in {
+    "1",
+    "true",
+    "yes",
+}
 EMBED_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
 
 PDF_PATH: Path = BASE_DIR / "data" / "mirai_academic_and_hostel_handbook_50p.pdf"
